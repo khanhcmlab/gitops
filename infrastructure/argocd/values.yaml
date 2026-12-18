@@ -1,0 +1,26 @@
+global:
+  domain: argocd-chelsea.khanhcm.site
+
+# Disable bundled Dex since external Dex is deployed in the authentication namespace
+dex:
+  enabled: false
+
+configs:
+  cm:
+    url: https://argocd-chelsea.khanhcm.site
+    oidc.config: |
+      name: Dex
+      issuer: https://dexpacity.khanhcm.site
+      clientID: argocd
+      clientSecret: $oidc.dex.clientSecret
+      requestedScopes:
+        - openid
+        - profile
+        - email
+        - groups
+  params:
+    # TLS is terminated upstream (Cloudflare Tunnel / ingress)
+    server.insecure: true
+  secret:
+    # Preserve the existing argocd-secret in the cluster (contains oidc.dex.clientSecret, etc.)
+    createSecret: false
