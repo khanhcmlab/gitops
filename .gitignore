@@ -1,2 +1,4 @@
 .antigravitycli
 .DS_Store
+*.dec.yaml
+

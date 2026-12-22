@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cloudflared-config
+  namespace: cloudflared
+  labels:
+    app.kubernetes.io/name: cloudflared
+data:
+  config.yaml: |
+    # Replace with your Cloudflare Tunnel name or UUID
+    tunnel: 63f38a61-ebe2-466c-836f-24a52d959617
+    credentials-file: /etc/cloudflared/creds/credentials.json
+    metrics: 0.0.0.0:2000
+    no-autoupdate: true
+    ingress:
+      - hostname: "*.apps.khanhcm.site"
+        service: http://traefik.traefik.svc.cluster.local:80
+      - service: http_status:404

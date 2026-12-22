@@ -1,0 +1,121 @@
+version: '3'
+
+tasks:
+  default:
+    desc: List available tasks
+    cmds:
+      - task --list
+
+  sops:encrypt:
+    desc: Encrypt a plaintext YAML secret (*.dec.yaml -> *.enc.yaml, or *.enc.yaml in-place)
+    summary: |
+      Encrypt a Kubernetes secret file using SOPS and the rules in .sops.yaml.
+
+      Usage:
+        task sops:encrypt -- infrastructure/cloudflared/secret.dec.yaml
+        task sops:encrypt FILE=infrastructure/cloudflared/secret.dec.yaml
+    vars:
+      TARGET: '{{.FILE | default .CLI_ARGS}}'
+    preconditions:
+      - sh: test -n "{{.TARGET}}"
+        msg: "Please provide a file path: task sops:encrypt -- <path/to/secret.dec.yaml>"
+      - sh: test -f "{{.TARGET}}"
+        msg: "File not found: {{.TARGET}}"
+    cmds:
+      - |
+        file="{{.TARGET}}"
+        case "$file" in
+          *.dec.yaml)
+            out="${file%.dec.yaml}.enc.yaml"
+            sops --encrypt --filename-override "$out" --output "$out" "$file"
+            echo "Encrypted $file -> $out"
+            ;;
+          *.enc.yaml)
+            sops --encrypt --in-place "$file"
+            echo "Encrypted $file in-place"
+            ;;
+          *.yaml)
+            out="${file%.yaml}.enc.yaml"
+            sops --encrypt --filename-override "$out" --output "$out" "$file"
+            echo "Encrypted $file -> $out"
+            ;;
+          *)
+            echo "Unsupported file extension: $file (expected .dec.yaml, .enc.yaml, or .yaml)" >&2
+            exit 1
+            ;;
+        esac
+
+  sops:decrypt:
+    desc: Decrypt an encrypted YAML secret (*.enc.yaml -> *.dec.yaml)
+    summary: |
+      Decrypt a SOPS-encrypted YAML file into a gitignored *.dec.yaml file.
+
+      Usage:
+        task sops:decrypt -- infrastructure/cloudflared/secret.enc.yaml
+        task sops:decrypt FILE=infrastructure/cloudflared/secret.enc.yaml
+    vars:
+      TARGET: '{{.FILE | default .CLI_ARGS}}'
+    preconditions:
+      - sh: test -n "{{.TARGET}}"
+        msg: "Please provide a file path: task sops:decrypt -- <path/to/secret.enc.yaml>"
+      - sh: test -f "{{.TARGET}}"
+        msg: "File not found: {{.TARGET}}"
+    cmds:
+      - |
+        file="{{.TARGET}}"
+        case "$file" in
+          *.enc.yaml)
+            out="${file%.enc.yaml}.dec.yaml"
+            sops --decrypt --output "$out" "$file"
+            echo "Decrypted $file -> $out"
+            ;;
+          *)
+            echo "Expected a *.enc.yaml file, got: $file" >&2
+            exit 1
+            ;;
+        esac
+
+  sops:edit:
+    desc: Edit a SOPS-encrypted file in-place using $EDITOR
+    vars:
+      TARGET: '{{.FILE | default .CLI_ARGS}}'
+    preconditions:
+      - sh: test -n "{{.TARGET}}"
+        msg: "Please provide a file path: task sops:edit -- <path/to/secret.enc.yaml>"
+    cmds:
+      - sops "{{.TARGET}}"
+
+  sops:encrypt-all:
+    desc: Encrypt all local *.dec.yaml files to *.enc.yaml
+    cmds:
+      - |
+        found=0
+        while IFS= read -r file; do
+          found=1
+          out="${file%.dec.yaml}.enc.yaml"
+          sops --encrypt --filename-override "$out" --output "$out" "$file"
+          echo "Encrypted $file -> $out"
+        done < <(find infrastructure apps -type f -name '*.dec.yaml' 2>/dev/null | sort)
+        if [ "$found" -eq 0 ]; then
+          echo "No *.dec.yaml files found."
+        fi
+
+  sops:decrypt-all:
+    desc: Decrypt all *.enc.yaml files to gitignored *.dec.yaml files
+    cmds:
+      - |
+        found=0
+        while IFS= read -r file; do
+          found=1
+          out="${file%.enc.yaml}.dec.yaml"
+          sops --decrypt --output "$out" "$file"
+          echo "Decrypted $file -> $out"
+        done < <(find infrastructure apps -type f -name '*.enc.yaml' 2>/dev/null | sort)
+        if [ "$found" -eq 0 ]; then
+          echo "No *.enc.yaml files found."
+        fi
+
+  sops:clean:
+    desc: Remove all local plaintext *.dec.yaml files
+    cmds:
+      - find infrastructure apps -type f -name '*.dec.yaml' -print -delete 2>/dev/null || true
