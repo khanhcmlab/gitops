@@ -3,7 +3,8 @@ ingressClass:
   isDefaultClass: true
 
 service:
-  type: ClusterIP
+  spec:
+    type: ClusterIP
 
 providers:
   kubernetesCRD:
