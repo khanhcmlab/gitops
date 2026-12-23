@@ -1,0 +1,14 @@
+ingressClass:
+  enabled: true
+  isDefaultClass: true
+
+service:
+  type: ClusterIP
+
+providers:
+  kubernetesCRD:
+    enabled: true
+  kubernetesIngress:
+    enabled: true
+    publishedService:
+      enabled: true
