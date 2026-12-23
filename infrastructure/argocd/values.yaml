@@ -1,5 +1,5 @@
 global:
-  domain: argocd.apps.khanhcm.site
+  domain: argocd.khanhcm.site
 
 # Disable bundled Dex since external Dex is deployed in the authentication namespace
 dex:
@@ -9,7 +9,7 @@ server:
   ingress:
     enabled: true
     ingressClassName: traefik
-    hostname: argocd.apps.khanhcm.site
+    hostname: argocd.khanhcm.site
     annotations:
       traefik.ingress.kubernetes.io/router.entrypoints: websecure
       traefik.ingress.kubernetes.io/router.tls: "true"
@@ -18,10 +18,10 @@ server:
 
 configs:
   cm:
-    url: https://argocd.apps.khanhcm.site
+    url: https://argocd.khanhcm.site
     oidc.config: |
       name: Dex
-      issuer: https://dex.apps.khanhcm.site
+      issuer: https://dex.khanhcm.site
       clientID: argocd
       clientSecret: $oidc.dex.clientSecret
       requestedScopes:

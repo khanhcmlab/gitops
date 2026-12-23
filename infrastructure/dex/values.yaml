@@ -1,5 +1,5 @@
 config:
-  issuer: https://dex.apps.khanhcm.site
+  issuer: https://dex.khanhcm.site
   storage:
     type: kubernetes
     config:
@@ -12,7 +12,7 @@ config:
       config:
         clientID: $GITHUB_CLIENT_ID
         clientSecret: $GITHUB_CLIENT_SECRET
-        redirectURI: https://dex.apps.khanhcm.site/callback
+        redirectURI: https://dex.khanhcm.site/callback
         orgs:
           - name: khanhcmlab
   staticClients:
@@ -20,7 +20,7 @@ config:
       name: ArgoCD
       secretEnv: ARGOCD_CLIENT_SECRET
       redirectURIs:
-        - https://argocd.apps.khanhcm.site/auth/callback
+        - https://argocd.khanhcm.site/auth/callback
 
 ingress:
   enabled: true
@@ -30,14 +30,14 @@ ingress:
     traefik.ingress.kubernetes.io/router.tls: "true"
     cert-manager.io/cluster-issuer: letsencrypt-prod
   hosts:
-    - host: dex.apps.khanhcm.site
+    - host: dex.khanhcm.site
       paths:
         - path: /
           pathType: Prefix
   tls:
     - secretName: dex-tls
       hosts:
-        - dex.apps.khanhcm.site
+        - dex.khanhcm.site
 
 envFrom:
   - secretRef:

@@ -13,15 +13,15 @@ data:
     metrics: 0.0.0.0:2000
     no-autoupdate: true
     ingress:
-      - hostname: argocd.apps.khanhcm.site
+      - hostname: argocd.khanhcm.site
         service: https://traefik.traefik.svc.cluster.local:443
         originRequest:
-          originServerName: argocd.apps.khanhcm.site
-      - hostname: dex.apps.khanhcm.site
+          originServerName: argocd.khanhcm.site
+      - hostname: dex.khanhcm.site
         service: https://traefik.traefik.svc.cluster.local:443
         originRequest:
-          originServerName: dex.apps.khanhcm.site
-      - hostname: "*.apps.khanhcm.site"
+          originServerName: dex.khanhcm.site
+      - hostname: "*.khanhcm.site"
         service: https://traefik.traefik.svc.cluster.local:443
         originRequest:
           noTLSVerify: true
