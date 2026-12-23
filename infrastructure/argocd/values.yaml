@@ -23,7 +23,7 @@ configs:
       name: Dex
       issuer: https://dex.khanhcm.site
       clientID: argocd
-      clientSecret: $oidc.dex.clientSecret
+      clientSecret: $argocd-dex-secret:oidc.dex.clientSecret
       requestedScopes:
         - openid
         - profile

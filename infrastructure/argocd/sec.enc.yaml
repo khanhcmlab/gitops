@@ -1,0 +1,20 @@
+apiVersion: ENC[AES256_GCM,data:N9A=,iv:AI/B/e15ndXZLaAPnPm0DS3HiYHttkse1V85/4WZpHQ=,tag:NrJBr8PfQ50LnbtsCiPmgQ==,type:str]
+kind: ENC[AES256_GCM,data:Orf9ERhL,iv:zPVYlsoxoEXhLnHKjYWKvMt4OhILhOs+qmIHnq4JxP4=,tag:DwCvA24dW/dHRTBsVGl5nw==,type:str]
+metadata:
+    name: ENC[AES256_GCM,data:EPxHKCzfmnayFw4c607vFow=,iv:9m9gr5kVa3JMSRi/GgItCiVEVtIbFFUwiQPhPKAMthE=,tag:YHiurii9i1DeJ9zrWw24yQ==,type:str]
+    namespace: ENC[AES256_GCM,data:ESOYVZ1G,iv:84ocuAO+1XkOfVjyUcHUAwKQjekvAjc4wZfkQDHwN4k=,tag:JaOZyoJrBk+dvTOMVW0Yug==,type:str]
+    labels:
+        app.kubernetes.io/part-of: ENC[AES256_GCM,data:4FQM0vul,iv:IsDNuCMJwYp0SH7EibSmdPKi18FIzOOMIBN3zc1k/Eg=,tag:YxeAadbQG3n+zpjVBwPfXQ==,type:str]
+type: ENC[AES256_GCM,data:TfLvxVwx,iv:bVkYeCy2ERWfigRbtnS1r6dEAfqcV1rVylf0uEzplX8=,tag:bPnk36RJSANDg8meXWh1nw==,type:str]
+data:
+    oidc.dex.clientSecret: ENC[AES256_GCM,data:fnRke506LorE38YLUP5YPrA+pGcTavPFan9VmNLvPEXb/EYe4O6IUw==,iv:fAEpB6bu/HbZmmCTE6hWzEFbxfo4ySql+IwGAkTgEU4=,tag:yvYnuvbk6QoYjRHcSd4VZg==,type:str]
+sops:
+    kms:
+        - arn: arn:aws:kms:us-east-1:177696520379:alias/sops-key
+          aws_profile: ""
+          created_at: "2026-12-23T10:26:58Z"
+          enc: AQICAHj4MZOP9L5gPEUID2GlYboKNeEEjG5MlVTqBJXW7DuCUAHsxaKUKtpJawKpSJfiHNZWAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMjv+NrPdP8RB7vZkYAgEQgDstsxNYiFPXIU0p1wFIzKa/vp6g4QeHprFApd0fanjCrHoGAE8uWy8L3WS90VprXYjaVkjKi8ibxTCuPQ==
+    lastmodified: "2026-12-23T10:26:59Z"
+    mac: ENC[AES256_GCM,data:cwFU0kH6LAiDU6yTgsMB5kpcR6FT9vyNi0Nuo/BpAaD+AGAHt2ftpjBYunfZcGsCzOG4w8dQ9FzQnK4Vyt1FoE+wPmvRe1eyAJT6cuDmDerh333Lol+mioIvhkpsybVEuEVqThuuFivN4C7QgVyB1B64uEjtMTDKfF46VY6JxtI=,iv:/xH/hHKu1+zBB5HLuVk/Uy6N5wlL9f8gHgQKQAi0WP0=,tag:3f+tjnQiE4e9fH9Xqr3spw==,type:str]
+    unencrypted_suffix: _unencrypted
+    version: 3.13.3
