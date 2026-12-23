@@ -6,4 +6,4 @@ resources:
   # Uncomment after creating and encrypting secret.enc.yaml via:
   #   cp infrastructure/cert-manager/secret.yaml.example infrastructure/cert-manager/secret.dec.yaml
   #   task sops:encrypt -- infrastructure/cert-manager/secret.dec.yaml
-  # - secret.enc.yaml
+  - secret.enc.yaml
