@@ -4,7 +4,4 @@ kind: Kustomization
 resources:
   - configmap.yaml
   - deployment.yaml
-  # Uncomment after creating and encrypting secret.enc.yaml via:
-  #   cp infrastructure/cloudflared/secret.yaml.example infrastructure/cloudflared/secret.dec.yaml
-  #   task sops:encrypt -- infrastructure/cloudflared/secret.dec.yaml
-  # - secret.enc.yaml
+  - secret.enc.yaml

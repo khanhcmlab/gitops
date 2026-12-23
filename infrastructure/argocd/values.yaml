@@ -24,3 +24,65 @@ configs:
   secret:
     # Preserve the existing argocd-secret in the cluster (contains oidc.dex.clientSecret, etc.)
     createSecret: false
+  cmp:
+    create: true
+    plugins:
+      sops:
+        version: v1.0
+        generate:
+          command: [sh, -c]
+          args:
+            - |
+              set -e
+              for f in *.enc.yaml; do
+                [ -f "$f" ] && /custom-tools/sops -d -i "$f"
+              done
+              if [ -f kustomization.yaml ] && grep -qE '^[[:space:]]*kind:[[:space:]]*Kustomization' kustomization.yaml; then
+                kustomize build .
+              else
+                for f in *.yaml; do
+                  case "$f" in
+                    *-application.yaml|values.yaml|kustomization.yaml) continue ;;
+                    *) echo "---"; cat "$f" ;;
+                  esac
+                done
+              fi
+
+repoServer:
+  initContainers:
+    - name: install-sops
+      image: ghcr.io/getsops/sops:v3.13.3-alpine
+      command: [sh, -c, "cp /usr/local/bin/sops /custom-tools/sops"]
+      volumeMounts:
+        - name: custom-tools
+          mountPath: /custom-tools
+  extraContainers:
+    - name: cmp-sops
+      image: quay.io/argoproj/argocd:v3.6.6
+      command: [/var/run/argocd/argocd-cmp-server]
+      envFrom:
+        - secretRef:
+            name: sops-aws-credentials
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+      volumeMounts:
+        - name: var-files
+          mountPath: /var/run/argocd
+        - name: plugins
+          mountPath: /home/argocd/cmp-server/plugins
+        - name: cmp-tmp
+          mountPath: /tmp
+        - name: custom-tools
+          mountPath: /custom-tools
+        - name: cmp-sops-config
+          mountPath: /home/argocd/cmp-server/config/plugin.yaml
+          subPath: sops.yaml
+  volumes:
+    - name: custom-tools
+      emptyDir: {}
+    - name: cmp-tmp
+      emptyDir: {}
+    - name: cmp-sops-config
+      configMap:
+        name: argocd-cmp-cm
