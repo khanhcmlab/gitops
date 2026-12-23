@@ -54,7 +54,7 @@ configs:
                 for f in *.yaml; do
                   case "$f" in
                     *-application.yaml|values.yaml|kustomization.yaml) continue ;;
-                    *) echo "---"; cat "$f" ;;
+                    *) echo "---"; cat "$f"; echo ;;
                   esac
                 done
               fi
