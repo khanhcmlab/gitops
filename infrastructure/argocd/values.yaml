@@ -32,6 +32,8 @@ configs:
   params:
     # TLS is terminated upstream (Cloudflare Tunnel / ingress)
     server.insecure: true
+    controller.repo.server.timeout.seconds: "180"
+    reposerver.exec.timeout: "180s"
   secret:
     # Preserve the existing argocd-secret in the cluster (contains oidc.dex.clientSecret, etc.)
     createSecret: false

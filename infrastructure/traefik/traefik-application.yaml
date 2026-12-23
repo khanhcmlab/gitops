@@ -10,7 +10,7 @@ metadata:
 spec:
   project: default
   sources:
-    - repoURL: https://traefik.github.io/charts
+    - repoURL: ghcr.io/traefik/helm
       chart: traefik
       targetRevision: 43.3.1
       helm:
