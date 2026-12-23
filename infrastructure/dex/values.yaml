@@ -1,5 +1,5 @@
 config:
-  issuer: https://dexpacity.khanhcm.site
+  issuer: https://dex.apps.khanhcm.site
   storage:
     type: kubernetes
     config:
@@ -12,7 +12,7 @@ config:
       config:
         clientID: $GITHUB_CLIENT_ID
         clientSecret: $GITHUB_CLIENT_SECRET
-        redirectURI: https://dexpacity.khanhcm.site/callback
+        redirectURI: https://dex.apps.khanhcm.site/callback
         orgs:
           - name: khanhcmlab
   staticClients:
@@ -20,7 +20,18 @@ config:
       name: ArgoCD
       secretEnv: ARGOCD_CLIENT_SECRET
       redirectURIs:
-        - https://argocd-chelsea.khanhcm.site/auth/callback
+        - https://argocd.apps.khanhcm.site/auth/callback
+
+ingress:
+  enabled: true
+  className: traefik
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+  hosts:
+    - host: dex.apps.khanhcm.site
+      paths:
+        - path: /
+          pathType: Prefix
 
 envFrom:
   - secretRef:
