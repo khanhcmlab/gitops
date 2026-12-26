@@ -1,40 +1,124 @@
-image:
-  tag: "9.0"
-
-# Node Selector matching dex and other infrastructure settings
+# Co-locate Forgejo server with its 20Gi ZFS PVC on talos-gl
 nodeSelector:
-  node: hp
+  storage.homelab/zfs-db: "true"
 
-# Resource allocation for stable execution
+tolerations:
+  - key: storage.homelab/zfs-db
+    operator: Equal
+    value: "true"
+    effect: NoSchedule
+
 resources:
-  limits:
-    cpu: 500m
-    memory: 512Mi
   requests:
     cpu: 200m
     memory: 256Mi
+  limits:
+    cpu: 1000m
+    memory: 1Gi
 
-# Persistent storage configuration for repositories and metadata
 persistence:
   enabled: true
+  create: true
   size: 20Gi
-  storageClassName: nfs-rwx
+  storageClass: zfs-postgres
+  accessModes:
+    - ReadWriteOnce
 
+ingress:
+  enabled: true
+  className: traefik
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+  hosts:
+    - host: git.khanhcm.site
+      paths:
+        - path: /
+          pathType: Prefix
+          port: http
+  tls:
+    - secretName: forgejo-tls
+      hosts:
+        - git.khanhcm.site
 
+# Register the SOPS-managed runner shared secret automatically once Forgejo is healthy
+extraContainers:
+  - name: register-runner
+    image: code.forgejo.org/forgejo/forgejo:15.0.14-rootless
+    imagePullPolicy: IfNotPresent
+    command:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        until wget -qO- http://127.0.0.1:3000/api/healthz >/dev/null 2>&1; do
+          sleep 5
+        done
+        forgejo --config /data/gitea/conf/app.ini forgejo-cli actions register \
+          --secret "$RUNNER_SECRET" \
+          --name "k8s-runner" \
+          --labels "ubuntu-latest:docker://node:22-bookworm,docker:docker://node:22-bookworm" || true
+        exec sleep infinity
+    env:
+      - name: RUNNER_SECRET
+        valueFrom:
+          secretKeyRef:
+            name: forgejo-runner-secret
+            key: RUNNER_SECRET
+    volumeMounts:
+      - name: data
+        mountPath: /data
+      - name: temp
+        mountPath: /tmp
+    resources:
+      requests:
+        cpu: 10m
+        memory: 16Mi
+      limits:
+        cpu: 100m
+        memory: 128Mi
 
-db:
-  type: postgres
-  host: forgejo-db-rw.forgejo.svc.cluster.local:5432
-  name: forgejo
-  user: forgejo
-  existingSecret: forgejo-db-app
-  secretPasswordKey: password
+gitea:
+  admin:
+    existingSecret: forgejo-admin-secret
+    email: deww.ripper@gmail.com
+    passwordMode: initialOnlyNoReset
 
-admin:
-  existingSecret: forgejo-admin-secret
+  oauth:
+    - name: Dex
+      provider: openidConnect
+      existingSecret: forgejo-dex-oauth
+      autoDiscoverUrl: https://dex.khanhcm.site/.well-known/openid-configuration
+      scopes: "openid profile email groups"
 
-forgejo:
-  appName: "Forgejo"
-  domain: gitumame.khanhcm.site
-  rootUrl: https://gitumame.khanhcm.site/
-  disableRegistration: true
+  additionalConfigFromEnvs:
+    - name: FORGEJO__database__PASSWD
+      valueFrom:
+        secretKeyRef:
+          name: forgejo-db-app
+          key: password
+
+  config:
+    APP_NAME: "Forgejo"
+    RUN_MODE: prod
+    server:
+      DOMAIN: git.khanhcm.site
+      ROOT_URL: https://git.khanhcm.site/
+      SSH_DOMAIN: git.khanhcm.site
+    database:
+      DB_TYPE: postgres
+      HOST: forgejo-db-rw.forgejo.svc.cluster.local:5432
+      NAME: forgejo
+      USER: forgejo
+      SSL_MODE: disable
+    service:
+      DISABLE_REGISTRATION: true
+      SHOW_REGISTRATION_BUTTON: false
+    oauth2_client:
+      ENABLE_AUTO_REGISTRATION: true
+      ACCOUNT_LINKING: auto
+      USERNAME: nickname
+    actions:
+      ENABLED: true
+      DEFAULT_ACTIONS_URL: https://code.forgejo.org

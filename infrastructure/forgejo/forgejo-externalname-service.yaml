@@ -8,13 +8,9 @@ metadata:
     app.kubernetes.io/component: externalname-service
 spec:
   type: ExternalName
-  externalName: forgejo.forgejo.svc.cluster.local
+  externalName: forgejo-http.forgejo.svc.cluster.local
   ports:
     - name: http
       port: 3000
       targetPort: 3000
-      protocol: TCP
-    - name: ssh
-      port: 22
-      targetPort: 22
       protocol: TCP

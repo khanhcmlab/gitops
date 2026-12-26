@@ -4,5 +4,7 @@ kind: Kustomization
 resources:
   - db-cluster.yaml
   - secret.enc.yaml
+  - dex-oauth-secret.enc.yaml
+  - runner-secret.enc.yaml
+  - runner.yaml
   - forgejo-externalname-service.yaml
-

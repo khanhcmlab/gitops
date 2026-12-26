@@ -21,6 +21,11 @@ config:
       secretEnv: ARGOCD_CLIENT_SECRET
       redirectURIs:
         - https://argocd.khanhcm.site/auth/callback
+    - id: forgejo
+      name: Forgejo
+      secretEnv: FORGEJO_CLIENT_SECRET
+      redirectURIs:
+        - https://git.khanhcm.site/user/oauth2/Dex/callback
 
 ingress:
   enabled: true
@@ -44,6 +49,8 @@ envFrom:
       name: dex-github-oauth
   - secretRef:
       name: dex-argocd-client
+  - secretRef:
+      name: dex-forgejo-client
 
 nodeSelector:
   node: hp
