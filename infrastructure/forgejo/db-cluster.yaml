@@ -8,7 +8,15 @@ spec:
   imageName: ghcr.io/cloudnative-pg/postgresql:16
   storage:
     size: 10Gi
-    storageClass: nfs-rwx
+    storageClass: zfs-postgres
+  affinity:
+    nodeSelector:
+      storage.homelab/zfs-db: "true"
+    tolerations:
+      - key: storage.homelab/zfs-db
+        operator: Equal
+        value: "true"
+        effect: NoSchedule
 
 
   bootstrap:

@@ -46,7 +46,7 @@ envFrom:
       name: dex-argocd-client
 
 nodeSelector:
-  node: gl
+  node: hp
 
 resources:
   limits:
