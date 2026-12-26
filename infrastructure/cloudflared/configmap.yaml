@@ -25,6 +25,10 @@ data:
         service: https://traefik.traefik.svc.cluster.local:443
         originRequest:
           originServerName: git.khanhcm.site
+      - hostname: grafana.khanhcm.site
+        service: https://traefik.traefik.svc.cluster.local:443
+        originRequest:
+          originServerName: grafana.khanhcm.site
       - hostname: "*.khanhcm.site"
         service: https://traefik.traefik.svc.cluster.local:443
         originRequest:

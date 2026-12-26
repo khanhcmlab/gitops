@@ -1,0 +1,42 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: monitoring
+  namespace: argocd
+  labels:
+    app.kubernetes.io/name: monitoring
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  sources:
+    - repoURL: https://prometheus-community.github.io/helm-charts
+      chart: kube-prometheus-stack
+      targetRevision: 96.11.0
+      helm:
+        releaseName: monitoring
+        valueFiles:
+          - $values/infrastructure/monitoring/values.yaml
+    - repoURL: git@github.com:khanhcmlab/gitops.git
+      targetRevision: HEAD
+      ref: values
+    - repoURL: git@github.com:khanhcmlab/gitops.git
+      targetRevision: HEAD
+      path: infrastructure/monitoring
+      plugin:
+        name: sops-v1.0
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    managedNamespaceMetadata:
+      labels:
+        pod-security.kubernetes.io/enforce: privileged
+        pod-security.kubernetes.io/audit: privileged
+        pod-security.kubernetes.io/warn: privileged

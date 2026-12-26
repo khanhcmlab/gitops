@@ -1,0 +1,146 @@
+# Disable Alertmanager for now to conserve resources
+alertmanager:
+  enabled: false
+
+# Talos Linux locks down control-plane static pod metrics endpoints to 127.0.0.1 by default.
+# Disable those scrapers to avoid permanent TargetDown alerts; kube-apiserver, kubelet,
+# CoreDNS, kube-state-metrics, and node-exporter remain enabled.
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeEtcd:
+  enabled: false
+kubeProxy:
+  enabled: false
+
+# Stateless control components run on talos-hp
+prometheusOperator:
+  nodeSelector:
+    node: hp
+  admissionWebhooks:
+    patch:
+      nodeSelector:
+        node: hp
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+kube-state-metrics:
+  nodeSelector:
+    node: hp
+  resources:
+    requests:
+      cpu: 20m
+      memory: 64Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi
+
+# Run node-exporter on ALL nodes (talos-hp, talos-gl, talos-pve)
+prometheus-node-exporter:
+  tolerations:
+    - operator: Exists
+  resources:
+    requests:
+      cpu: 20m
+      memory: 32Mi
+    limits:
+      cpu: 100m
+      memory: 64Mi
+
+# Prometheus TSDB persisted on talos-gl ZFS (zfs-postgres)
+prometheus:
+  prometheusSpec:
+    nodeSelector:
+      storage.homelab/zfs-db: "true"
+    tolerations:
+      - key: storage.homelab/zfs-db
+        operator: Equal
+        value: "true"
+        effect: NoSchedule
+    retention: 15d
+    retentionSize: 15GB
+    # Allow scraping ServiceMonitors/PodMonitors across all namespaces (CNPG, Traefik, etc.)
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: zfs-postgres
+          accessModes:
+            - ReadWriteOnce
+          resources:
+            requests:
+              storage: 20Gi
+    resources:
+      requests:
+        cpu: 250m
+        memory: 512Mi
+      limits:
+        cpu: 1000m
+        memory: 2Gi
+
+# Grafana persisted on talos-gl ZFS (zfs-postgres) with Dex OIDC SSO
+grafana:
+  enabled: true
+  nodeSelector:
+    storage.homelab/zfs-db: "true"
+  tolerations:
+    - key: storage.homelab/zfs-db
+      operator: Equal
+      value: "true"
+      effect: NoSchedule
+  admin:
+    existingSecret: grafana-admin-secret
+    userKey: admin-user
+    passwordKey: admin-password
+  envFromSecret: grafana-oidc-secret
+  persistence:
+    enabled: true
+    type: pvc
+    storageClassName: zfs-postgres
+    accessModes:
+      - ReadWriteOnce
+    size: 5Gi
+  ingress:
+    enabled: true
+    ingressClassName: traefik
+    annotations:
+      traefik.ingress.kubernetes.io/router.entrypoints: websecure
+      traefik.ingress.kubernetes.io/router.tls: "true"
+      cert-manager.io/cluster-issuer: letsencrypt-prod
+    hosts:
+      - grafana.khanhcm.site
+    tls:
+      - secretName: grafana-tls
+        hosts:
+          - grafana.khanhcm.site
+  grafana.ini:
+    server:
+      domain: grafana.khanhcm.site
+      root_url: https://grafana.khanhcm.site
+    auth.generic_oauth:
+      enabled: true
+      name: Dex
+      allow_sign_up: true
+      auto_login: false
+      client_id: grafana
+      client_secret: $__env{GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET}
+      scopes: openid profile email groups
+      auth_url: https://dex.khanhcm.site/auth
+      token_url: https://dex.khanhcm.site/token
+      api_url: https://dex.khanhcm.site/userinfo
+      role_attribute_path: "email == 'deww.ripper@gmail.com' && 'Admin' || 'Viewer'"
+      allow_assign_grafana_admin: true
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi

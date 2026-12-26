@@ -26,6 +26,11 @@ config:
       secretEnv: FORGEJO_CLIENT_SECRET
       redirectURIs:
         - https://git.khanhcm.site/user/oauth2/Dex/callback
+    - id: grafana
+      name: Grafana
+      secretEnv: GRAFANA_CLIENT_SECRET
+      redirectURIs:
+        - https://grafana.khanhcm.site/login/generic_oauth
 
 ingress:
   enabled: true
@@ -51,6 +56,8 @@ envFrom:
       name: dex-argocd-client
   - secretRef:
       name: dex-forgejo-client
+  - secretRef:
+      name: dex-grafana-client
 
 nodeSelector:
   node: hp
