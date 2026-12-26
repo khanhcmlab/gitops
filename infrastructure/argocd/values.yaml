@@ -34,6 +34,10 @@ configs:
     server.insecure: true
     controller.repo.server.timeout.seconds: "180"
     reposerver.exec.timeout: "180s"
+  rbac:
+    scopes: "[groups, email]"
+    policy.csv: |
+      g, deww.ripper@gmail.com, role:admin
   secret:
     # Preserve the existing argocd-secret in the cluster (contains oidc.dex.clientSecret, etc.)
     createSecret: false
